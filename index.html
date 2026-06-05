@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Golf Tracker">
+<meta name="theme-color" content="#1D9E75">
+<title>Golf Training Tracker</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --g:#1D9E75;--gl:#E1F5EE;--gd:#085041;
+  --a:#EF9F27;--al:#FAEEDA;
+  --r:#E24B4A;--rl:#FCEBEB;
+  --p:#7F77DD;--pl:#EEEDFE;
+  --bg:#fff;--bg2:#f5f5f7;--bg3:#e8e8ed;
+  --tx:#1a1a1a;--tx2:#6e6e73;--tx3:#aeaeb2;
+  --bd:#d1d1d6;--bd2:#e5e5ea;
+  --rad:14px;--rads:10px;--radxs:7px;
+  --sh:0 1px 4px rgba(0,0,0,0.07);
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#1c1c1e;--bg2:#2c2c2e;--bg3:#3a3a3c;
+  --tx:#f2f2f7;--tx2:#aeaeb2;--tx3:#636366;
+  --bd:#38383a;--bd2:#2c2c2e;
+  --gl:#0d2b1f;--al:#2e1f00;--rl:#2e0a0a;--pl:#1a1940;
+}}
+html,body{height:100%;overflow:hidden}
+body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Helvetica,sans-serif;
+  font-size:15px;color:var(--tx);background:var(--bg);display:flex;flex-direction:column}
+#app{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:16px 16px 90px}
+.scr{display:none}.scr.on{display:block}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg);
+  border-top:0.5px solid var(--bd);display:flex;z-index:999;
+  padding-bottom:max(env(safe-area-inset-bottom),8px)}
+nav button{flex:1;padding:8px 4px 6px;font-size:10px;font-weight:500;
+  background:transparent;border:none;color:var(--tx3);cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:3px;font-family:inherit;
+  transition:color .15s}
+nav button svg{width:22px;height:22px;stroke-width:1.8}
+nav button.on{color:var(--g)}
+.hdr{margin-bottom:16px}
+.hdr h1{font-size:24px;font-weight:700;letter-spacing:-.5px}
+.hdr p{font-size:13px;color:var(--tx2);margin-top:2px}
+.card{background:var(--bg);border:0.5px solid var(--bd2);border-radius:var(--rad);
+  padding:14px 16px;margin-bottom:12px;box-shadow:var(--sh)}
+.m2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.met{background:var(--bg2);border-radius:var(--rads);padding:12px 14px}
+.mlb{font-size:11px;color:var(--tx2);margin-bottom:4px;font-weight:600;letter-spacing:.04em}
+.mval{font-size:26px;font-weight:600;line-height:1;letter-spacing:-.5px}
+.msub{font-size:11px;color:var(--tx2);margin-top:3px}
+.stl{font-size:11px;font-weight:700;color:var(--tx2);letter-spacing:.06em;margin-bottom:10px}
+.pbar{height:5px;background:var(--bg3);border-radius:3px;overflow:hidden;margin:8px 0 4px}
+.pfill{height:100%;border-radius:3px;background:var(--g);transition:width .5s ease}
+.bdg{display:inline-block;font-size:11px;padding:3px 10px;border-radius:20px;font-weight:700}
+.b1{background:var(--al);color:#7a4700}
+.b2{background:var(--gl);color:var(--gd)}
+.b3{background:var(--pl);color:#2d2980}
+.scard{background:var(--gl);border:0.5px solid var(--g);border-radius:var(--rad);padding:14px 16px;margin-bottom:12px}
+.sday{font-size:11px;color:var(--gd);font-weight:700;letter-spacing:.06em;margin-bottom:3px}
+.sname{font-size:18px;font-weight:700;color:var(--gd)}
+.sfoc{font-size:12px;color:var(--g);margin-top:3px}
+.motiv{background:var(--bg2);border-left:3px solid var(--g);
+  border-radius:0 var(--rads) var(--rads) 0;padding:10px 14px;
+  font-size:13px;color:var(--tx2);line-height:1.6;margin-bottom:12px}
+.wg{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:10px}
+.wc{aspect-ratio:1;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700}
+.wd{background:var(--gl);color:var(--gd)}
+.wm{background:var(--al);color:#7a4700}
+.wmx{background:var(--rl);color:#8a1f1f}
+.wr{background:var(--bg2);color:var(--tx3)}
+.wp{background:var(--bg2);color:var(--tx3);border:1px dashed var(--bd)}
+.wt{background:var(--g);color:#fff}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--tx2)}
+.leg span{display:flex;align-items:center;gap:4px}
+.dot{width:10px;height:10px;border-radius:2px;display:inline-block;flex-shrink:0}
+.obtn{display:flex;align-items:center;gap:12px;padding:13px 14px;
+  border:0.5px solid var(--bd2);border-radius:var(--rads);cursor:pointer;
+  margin-bottom:8px;background:var(--bg);width:100%;text-align:left;
+  -webkit-appearance:none}
+.obtn.sel{border-color:var(--g);background:var(--gl)}
+.oic{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:20px;flex-shrink:0}
+.ic1{background:var(--gl)}.ic2{background:var(--al)}.ic3{background:var(--pl)}
+.ic4{background:var(--bg2)}.ic5{background:var(--rl)}
+.olb{font-size:14px;font-weight:600;color:var(--tx)}
+.osb{font-size:12px;color:var(--tx2);margin-top:1px}
+.exc{border:0.5px solid var(--bd2);border-radius:var(--rads);padding:12px 14px;margin-bottom:8px}
+.exh{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:9px;flex-wrap:wrap}
+.exn{font-size:13px;font-weight:600;flex:1;color:var(--tx)}
+.exp{font-size:10px;color:var(--gd);background:var(--gl);padding:3px 8px;
+  border-radius:20px;flex-shrink:0;font-weight:700;white-space:nowrap;margin-top:1px}
+.exi{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.exi label{font-size:10px;color:var(--tx2);display:block;margin-bottom:3px;font-weight:600;letter-spacing:.02em}
+.exi input{width:100%;padding:7px 8px;border:0.5px solid var(--bd);border-radius:6px;
+  font-size:13px;background:var(--bg2);color:var(--tx);font-family:inherit}
+.exi input:focus{outline:none;border-color:var(--g);background:var(--bg)}
+textarea,input[type=text]{width:100%;padding:10px 12px;border:0.5px solid var(--bd);
+  border-radius:var(--rads);font-size:14px;font-family:inherit;
+  background:var(--bg2);color:var(--tx);resize:vertical}
+textarea:focus,input[type=text]:focus{outline:none;border-color:var(--g);background:var(--bg)}
+select{padding:9px 11px;border:0.5px solid var(--bd);border-radius:var(--rads);
+  font-size:14px;background:var(--bg2);color:var(--tx);font-family:inherit;width:100%;
+  -webkit-appearance:none}
+.btn{width:100%;padding:15px;background:var(--g);color:#fff;border:none;
+  border-radius:var(--rads);font-size:15px;font-weight:600;cursor:pointer;
+  margin-top:10px;font-family:inherit;letter-spacing:-.2px;-webkit-appearance:none}
+.btn:active{opacity:.85}
+.bsec{padding:11px 16px;background:transparent;border:0.5px solid var(--bd);
+  border-radius:var(--rads);font-size:13px;cursor:pointer;color:var(--tx2);
+  font-family:inherit;-webkit-appearance:none}
+.dr{display:flex;align-items:flex-start;gap:12px;padding:11px 0;
+  border-bottom:0.5px solid var(--bd2)}
+.dr:last-child{border-bottom:none}
+.dd{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:17px;flex-shrink:0;margin-top:1px}
+.d1{background:var(--gl)}.d2{background:var(--al)}.d3{background:var(--pl)}
+.d4{background:var(--bg2)}.d5{background:var(--rl)}
+.prw{display:flex;justify-content:space-between;align-items:center;
+  padding:9px 0;border-bottom:0.5px solid var(--bd2);gap:8px;flex-wrap:wrap}
+.prw:last-child{border-bottom:none}
+.sr{display:flex;gap:10px;align-items:center;margin-bottom:11px}
+.sr label{font-size:13px;color:var(--tx2);min-width:82px;flex-shrink:0;font-weight:500}
+.sr input,.sr select{flex:1}
+.ptgt{font-size:12px;color:var(--gd);background:var(--gl);padding:7px 12px;
+  border-radius:var(--radxs);margin-bottom:11px;font-weight:600}
+.empty{text-align:center;padding:3rem 1rem;color:var(--tx2);font-size:14px;line-height:1.7}
+.phn{font-size:12px;padding:9px 13px;border-radius:var(--rads);margin-bottom:11px;
+  display:flex;align-items:flex-start;gap:8px;line-height:1.5;font-weight:500}
+.pho{background:var(--al);color:#7a4700}
+.phg{background:var(--gl);color:var(--gd)}
+.syncbar{font-size:11px;color:var(--tx3);text-align:center;padding:5px;margin-bottom:8px}
+.synced{color:var(--g)}.syncerr{color:var(--r)}
+.logcard{background:var(--bg2);border-radius:var(--rads);padding:13px 15px;margin-bottom:12px}
+.tup{color:var(--g)}.tdn{color:var(--r)}
+canvas{display:block;width:100%!important;max-height:180px}
+.divider{height:0.5px;background:var(--bd2);margin:4px 0 12px}
+.bbest{font-size:12px;color:var(--g);font-weight:700}
+.tip{font-size:12px;color:var(--tx2);background:var(--bg2);border-radius:var(--radxs);
+  padding:8px 12px;margin-top:8px;line-height:1.5}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="s0" class="scr on"></div>
+  <div id="s1" class="scr"></div>
+  <div id="s2" class="scr"></div>
+  <div id="s3" class="scr"></div>
+  <div id="s4" class="scr"></div>
+</div>
+<nav>
+  <button class="on" onclick="go(0)" id="n0">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Today
+  </button>
+  <button onclick="go(1)" id="n1">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Check-in
+  </button>
+  <button onclick="go(2)" id="n2">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>Log
+  </button>
+  <button onclick="go(3)" id="n3">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Stats
+  </button>
+  <button onclick="go(4)" id="n4">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M2 12h4M18 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>Barbell
+  </button>
+</nav>
+
+<script>
+// ── PROGRAM ──────────────────────────────────────────────
+const PS=new Date('2026-06-02');
+const WDS=['Su','Mo','Tu','We','Th','Fr','Sa'];
+const WDF=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+const PROG={
+  0:{name:'Full Rest',focus:'Complete recovery — adaptation happens here',ic:'😴',ex:[]},
+  1:{name:'Rotational Power',focus:'Hip drive · Explosive rotation · Distance',ic:'⚡',ex:[
+    {n:'Barbell Romanian Deadlift',p12:'3×8 @ 95–105 lb',p34:'4×8 @ 115–135 lb',p5:'4×8 @ 145–165 lb',s:'4',r:'8',l:'135 lb'},
+    {n:'KB Goblet Squat',p12:'4×10 @ 25 lb KB',p5:'4×10 @ 25 lb KB',s:'4',r:'10',l:'25 lb KB'},
+    {n:'KB Single-Arm Swing',p12:'3×10 each',p34:'4×12 each',p5:'4×12 each @ 25 lb KB',s:'4',r:'12',l:'25 lb KB'},
+    {n:'DB Rotational Chop (High→Low)',p12:'3×10 each @ 20 lb',p5:'3×12 each @ 25–30 lb',s:'3',r:'12',l:'25 lb DB'},
+    {n:'Band Pallof Press',p12:'3×12 each side',p5:'3×12 each side',s:'3',r:'12',l:'Band'},
+    {n:'Total Gym Single-Arm Cable Row',p12:'3×10 each side',p5:'3×10 each side',s:'3',r:'10',l:'Mid incline'},
+    {n:'Total Gym Cable Rotational Chop',p12:'3×12 each side',p5:'3×12 each side',s:'3',r:'12',l:'Shoulder height'},
+    {n:'Band Pull-Apart (finisher)',p12:'2×20',p5:'2×20',s:'2',r:'20',l:'Band'},
+  ]},
+  2:{name:'Stability & Sequencing',focus:'Core control · Balance · Consistent strike',ic:'🎯',ex:[
+    {n:'Dead Bug',p12:'3×10 each side',p5:'4×10 each side',s:'4',r:'10',l:'Bodyweight'},
+    {n:'KB Windmill',p12:'2×5 each @ 25 lb',p5:'3×6 each @ 25 lb KB',s:'3',r:'6',l:'25 lb KB'},
+    {n:'Single-Leg DB RDL',p12:'3×8 each @ 25–30 lb',p34:'3×8 @ 30–35 lb',p5:'Barbell RDL 3×8 @ 95–115 lb',s:'3',r:'8',l:'30 lb DB'},
+    {n:'DB Suitcase Carry',p12:'3×20 sec each @ 35 lb',p5:'3×30 sec each @ 52.5 lb',s:'3',r:'30s',l:'45 lb DB'},
+    {n:'Total Gym Incline Press',p12:'3×12 moderate incline',p5:'3×12',s:'3',r:'12',l:'Moderate incline'},
+    {n:'Total Gym Cable Face Pull',p12:'3×20',p5:'3×20',s:'3',r:'20',l:'Face height'},
+    {n:'Band Rotational Woodchop',p12:'3×12 each side',p5:'3×12 each side',s:'3',r:'12',l:'Band'},
+    {n:'Total Gym Single-Arm Cable Fly',p12:'3×12 each side',p5:'3×12 each side',s:'3',r:'12',l:'Low incline'},
+  ]},
+  3:{name:'Lower Body Power',focus:'Ground force · Leg drive · Hip extension',ic:'🦵',ex:[
+    {n:'Barbell Back Squat',p12:'SKIP → KB Goblet 3×12',p34:'3×8 @ 75–95 lb',p5:'4×6–8 @ 135–165 lb',s:'4',r:'8',l:'135 lb'},
+    {n:'DB Reverse Lunge',p12:'3×8 each @ 30–35 lb',p5:'4×10 each @ 40–45 lb',s:'4',r:'10',l:'40 lb DBs'},
+    {n:'DB Step-Up on Bench',p12:'3×8 each @ 25–30 lb',p5:'4×10 each @ 35–40 lb',s:'4',r:'10',l:'35 lb DBs'},
+    {n:'KB Sumo Deadlift',p12:'3×10 @ 25 lb KB',p5:'4×10 @ 25 lb KB',s:'4',r:'10',l:'25 lb KB'},
+    {n:'DB Bulgarian Split Squat',p12:'SKIP → TG Squat 3×15',p34:'3×8 each @ 25–30 lb',p5:'3×8 each @ 30–35 lb',s:'3',r:'8',l:'30 lb DBs'},
+    {n:'Total Gym Squat (finisher)',p12:'3×15 low incline',p5:'3×15 low-mid incline',s:'3',r:'15',l:'Low incline'},
+    {n:'Total Gym Hip Extension (prone)',p12:'3×12 each side',p5:'3×12 each side',s:'3',r:'12',l:''},
+    {n:'Band Hip Abduction',p12:'3×15 each side',p5:'3×15 each side',s:'3',r:'15',l:'Band'},
+    {n:'Seated Calf Raise',p12:'3×20 @ 35 lb DB',p5:'3×20 @ 40–45 lb DB',s:'3',r:'20',l:'40 lb DB'},
+  ]},
+  4:{name:'Mobility & Recovery',focus:'Thoracic freedom · Hip mobility · Restoration',ic:'🌀',ex:[
+    {n:'Full Body Foam Roll',p12:'15 min',p5:'15 min',s:'1',r:'15 min',l:''},
+    {n:'90/90 Hip Stretch',p12:'3×90 sec each side',p5:'3×90 sec each side',s:'3',r:'90s',l:'Bodyweight'},
+    {n:'Doorframe Pec Stretch',p12:'3×45 sec each arm',p5:'3×45 sec each arm',s:'3',r:'45s',l:''},
+    {n:'Thoracic Extension over Roller',p12:'3×10',p5:'3×10',s:'3',r:'10',l:'Foam roller'},
+    {n:'Hip Flexor Stretch (half-kneeling)',p12:'3×60 sec each',p5:'3×60 sec each',s:'3',r:'60s',l:''},
+    {n:'Total Gym Cable Shoulder ER',p12:'3×15 each side',p5:'3×15 each side',s:'3',r:'15',l:'Light cable'},
+    {n:'Band Pull-Apart',p12:'3×20',p5:'3×20',s:'3',r:'20',l:'Band'},
+    {n:'Band Clamshell',p12:'2×20 each side',p5:'2×20 each side',s:'2',r:'20',l:'Band'},
+  ]},
+  5:{name:'Upper Body & Speed',focus:'Pressing strength · Max club head speed',ic:'🚀',ex:[
+    {n:'Barbell Bench Press',p12:'DB Bench 3×8 @ 40–45 lb',p34:'3×8 @ 95–115 lb',p5:'4×6–8 @ 135–155 lb',s:'4',r:'8',l:'135 lb'},
+    {n:'Total Gym Single-Arm Cable Row',p12:'3×10 each side',p5:'4×10 each side',s:'4',r:'10',l:'Mid incline'},
+    {n:'KB Single-Arm Floor Press',p12:'2×8 each @ 25 lb KB',p5:'3×10 each @ 25 lb KB',s:'3',r:'10',l:'25 lb KB'},
+    {n:'Total Gym Cable Face Pull',p12:'3×20',p5:'3×20',s:'3',r:'20',l:'Face height'},
+    {n:'DB Overhead Tricep Extension',p12:'3×12 @ 20–25 lb',p5:'3×12 @ 30–35 lb',s:'3',r:'12',l:'30 lb DB'},
+    {n:'Total Gym Cable Chop (Low→High)',p12:'3×12 each side',p5:'3×12 each side',s:'3',r:'12',l:'Ankle height'},
+    {n:'Band Reverse Fly',p12:'2×20',p5:'2×20',s:'2',r:'20',l:'Band'},
+  ]},
+  6:{name:'Functional Power & Course Prep',focus:'Full-body integration · Consistency under fatigue',ic:'⛳',ex:[
+    {n:'Barbell Conventional Deadlift',p12:'Not yet — starts Week 3',p34:'3×5 @ 95–115 lb',p5:'3×5 @ 135–165 lb → 190 lb',s:'3',r:'5',l:'115 lb'},
+    {n:'Circuit A — KB Swing',p12:'2 rounds × 10 @ 25 lb KB',p5:'3 rounds × 10 @ 25 lb KB',s:'3',r:'10',l:'25 lb KB'},
+    {n:'Circuit A — Dead Bug',p12:'2 rounds × 8 each side',p5:'3 rounds × 8 each side',s:'3',r:'8',l:'BW'},
+    {n:'Circuit A — DB Reverse Lunge',p12:'2 rounds × 8 each @ 30 lb',p5:'3 rounds × 8 each @ 35 lb',s:'3',r:'8',l:'30 lb DBs'},
+    {n:'Circuit B — Total Gym Cable Chop',p12:'2 rounds × 10 each side',p5:'3 rounds × 10 each side',s:'3',r:'10',l:''},
+    {n:'Circuit B — Single-Leg RDL',p12:'2 rounds × 8 each @ 20 lb',p5:'3 rounds × 8 each @ 25 lb',s:'3',r:'8',l:'25 lb DB'},
+    {n:'Circuit C — TG Cable Face Pull',p12:'2 rounds × 15',p5:'2 rounds × 15',s:'2',r:'15',l:''},
+    {n:'Circuit C — Band Pallof Press',p12:'2 rounds × 10 each side',p5:'2 rounds × 10 each side',s:'2',r:'10',l:'Band'},
+  ]}
+};
+
+const SC={
+  done:  {lb:'Completed',    sb:'Full session as prescribed',       ic:'✅',dc:'d1',ic2:'ic1'},
+  modified:{lb:'Modified',   sb:'Adjusted sets, reps or exercises', ic:'🔧',dc:'d2',ic2:'ic2'},
+  sub:   {lb:'Substitute',   sb:'Different activity done in lieu',  ic:'🔄',dc:'d3',ic2:'ic3'},
+  rest:  {lb:'Rest/Recovery',sb:'Scheduled or needed rest',         ic:'😴',dc:'d4',ic2:'ic4'},
+  missed:{lb:'Missed',       sb:'No activity today',                ic:'❌',dc:'d5',ic2:'ic5'}
+};
+
+const BL=['Barbell RDL','Barbell Back Squat','Barbell Bench Press','Barbell Deadlift'];
+const BT={
+  'Barbell RDL':        {p12:'95–105 lb',p34:'115–135 lb',p5:'145–165 lb'},
+  'Barbell Back Squat': {p12:'Skip — use Goblet Squat',p34:'75–95 lb',p5:'135–165 lb'},
+  'Barbell Bench Press':{p12:'DB only @ 40–45 lb',p34:'95–115 lb',p5:'135–155 lb'},
+  'Barbell Deadlift':   {p12:'Not yet — starts Week 3',p34:'95–115 lb',p5:'135–165 lb → 190 lb'}
+};
+
+// ── STATE ──────────────────────────────────────────────
+let db={logs:{},bb:{},ci:{st:null,ex:{},notes:'',sub:''}};
+let ctab=0;
+
+function tok(){return new Date().toISOString().slice(0,10);}
+function dow(){return new Date().getDay();}
+function sess(){return PROG[dow()];}
+
+function load(){try{const r=localStorage.getItem('gtt');if(r)db=JSON.parse(r);}catch(e){}}
+function save(){try{localStorage.setItem('gtt',JSON.stringify(db));}catch(e){}}
+
+function phase(){
+  const w=Math.max(1,Math.floor((Date.now()-PS.getTime())/604800000)+1);
+  if(w<=2)return{n:'Re-Entry',bc:'b1',w,mw:2,note:'60% loads · No heavy barbell · Build connective tissue'};
+  if(w<=4)return{n:'Reload',bc:'b2',w,mw:4,note:'75–85% loads · Barbell introduced at moderate weight'};
+  return{n:'Full Program',bc:'b3',w:Math.min(w,16),mw:16,note:'Full loads · Rypstick max protocol · Barbell at working weight'};
+}
+
+function pr(ex,ph){
+  if(ph.w<=2&&ex.p12)return ex.p12;
+  if(ph.w<=4&&ex.p34)return ex.p34;
+  if(ph.w<=4&&ex.p12)return ex.p12;
+  return ex.p5||ex.p12||'';
+}
+
+function dl(ex,ph){
+  if(ph.w<=2&&ex.p12){const m=ex.p12.match(/\d[\d–]+\s*lb/);if(m)return m[0];}
+  return ex.l||'';
+}
+
+function bt(lift,ph){
+  const t=BT[lift];if(!t)return'';
+  return ph.w<=2?t.p12:ph.w<=4?t.p34:t.p5;
+}
+
+function streak(){
+  let s=0;const d=new Date();
+  for(let i=0;i<90;i++){
+    const k=d.toISOString().slice(0,10);
+    if(d.getDay()===0){d.setDate(d.getDate()-1);continue;}
+    if(k===tok()&&!db.logs[k]){d.setDate(d.getDate()-1);continue;}
+    const lg=db.logs[k];
+    if(!lg||lg.st==='missed')break;
+    s++;d.setDate(d.getDate()-1);
+  }
+  return s;
+}
+
+function rate(){
+  const ks=Object.keys(db.logs).sort().slice(-18);
+  if(!ks.length)return 0;
+  return Math.round(ks.filter(k=>['done','modified','sub'].includes(db.logs[k]?.st)).length/ks.length*100);
+}
+
+function motiv(){
+  const s=streak();const lg=db.logs[tok()];
+  if(lg?.st==='done')return'💪 Session locked in. Logged and done.';
+  if(lg?.st==='missed')return'Missed day recorded. Tomorrow is a fresh start — show up.';
+  if(s>=14)return s+' days straight. Connective tissue adapting. Keep the chain unbroken.';
+  if(s>=7)return s+'-day streak. The weights are waiting at 9 PM tonight.';
+  if(s>=3)return s+' days in a row. Momentum is building — protect it tonight.';
+  return sess().ic+' '+sess().name+' tonight at 9 PM. Pre-filled and ready.';
+}
+
+// ── NAV ────────────────────────────────────────────────
+function go(i){
+  ctab=i;
+  document.querySelectorAll('.scr').forEach((e,j)=>e.classList.toggle('on',j===i));
+  document.querySelectorAll('nav button').forEach((e,j)=>e.classList.toggle('on',j===i));
+  document.getElementById('app').scrollTop=0;
+  [rToday,rCI,rLog,rStats,rBB][i]();
+}
+
+// ── WEEK CELLS ──────────────────────────────────────────
+function wCells(){
+  const now=new Date();const d=now.getDay();let h='';
+  for(let i=0;i<7;i++){
+    const day=new Date(now);day.setDate(day.getDate()-(d-i));
+    const k=day.toISOString().slice(0,10);
+    const isT=k===tok();const isFut=day>now&&!isT;
+    const lg=db.logs[k];const isSun=day.getDay()===0;
+    let c;
+    if(isT&&!lg)c='wt';
+    else if(isFut||(!lg&&isSun))c='wr';
+    else if(!lg)c='wp';
+    else if(lg.st==='done')c='wd';
+    else if(lg.st==='modified'||lg.st==='sub')c='wm';
+    else if(lg.st==='rest')c='wr';
+    else c='wmx';
+    h+=`<div class="wc ${c}">${WDS[i]}</div>`;
+  }
+  return h;
+}
+
+// ── TODAY ───────────────────────────────────────────────
+function rToday(){
+  const el=document.getElementById('s0');
+  const ph=phase();const s=sess();const lg=db.logs[tok()];
+  const str=streak();const rt=rate();
+  const pct=Math.min(Math.round(((ph.w-1)/ph.mw)*100),100);
+  el.innerHTML=`
+    <div class="hdr"><h1>Golf Tracker</h1><p>${new Date().toLocaleDateString('en-CA',{weekday:'long',month:'long',day:'numeric'})}</p></div>
+    <div class="scard">
+      <div class="sday">TODAY — ${WDF[dow()].toUpperCase()}</div>
+      <div class="sname">${s.ic} ${s.name}</div>
+      <div class="sfoc">${s.focus}</div>
+    </div>
+    <div class="motiv">${motiv()}</div>
+    <div class="m2">
+      <div class="met"><div class="mlb">STREAK</div><div class="mval" style="color:var(--g)">${str}</div><div class="msub">days active</div></div>
+      <div class="met"><div class="mlb">COMPLETION</div><div class="mval">${rt}%</div><div class="msub">3-week avg</div></div>
+    </div>
+    <div class="card">
+      <div class="stl">TRAINING PHASE</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <span class="bdg ${ph.bc}">${ph.n}</span>
+        <span style="font-size:12px;color:var(--tx2)">Week ${ph.w} of ${ph.mw}</span>
+      </div>
+      <div class="pbar"><div class="pfill" style="width:${pct}%"></div></div>
+      <div style="font-size:11px;color:var(--tx2)">${ph.note}</div>
+    </div>
+    <div class="card">
+      <div class="stl">THIS WEEK</div>
+      <div class="wg">${wCells()}</div>
+      <div class="leg">
+        <span><span class="dot" style="background:var(--gl)"></span>Done</span>
+        <span><span class="dot" style="background:var(--al)"></span>Modified</span>
+        <span><span class="dot" style="background:var(--rl)"></span>Missed</span>
+      </div>
+    </div>
+    ${lg?`
+    <div class="logcard">
+      <div class="stl">TODAY LOGGED</div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="dd ${SC[lg.st]?.dc}" style="font-size:18px">${SC[lg.st]?.ic}</div>
+        <div style="flex:1">
+          <div style="font-size:15px;font-weight:600">${SC[lg.st]?.lb}</div>
+          <div style="font-size:12px;color:var(--tx2)">${lg.sn||s.name}</div>
+        </div>
+        <button class="bsec" onclick="clrTod()">Edit</button>
+      </div>
+      ${lg.notes?`<div style="font-size:12px;color:var(--tx2);border-left:2px solid var(--g);padding-left:10px;margin-top:10px;font-style:italic">"${lg.notes}"</div>`:''}
+    </div>`:`<button class="btn" onclick="go(1)">✏️ Log today's session</button>`}
+    <div style="margin-top:16px;display:flex;gap:8px">
+      <button class="bsec" style="flex:1;font-size:12px" onclick="exp()">⬇️ Export data</button>
+      <button class="bsec" style="flex:1;font-size:12px" onclick="imp()">⬆️ Import data</button>
+    </div>
+    <div class="tip">💡 <strong>Sync tip:</strong> Tap Export on one device → save the JSON file → tap Import on the other device to keep both in sync.</div>`;
+}
+
+// ── CHECK-IN ────────────────────────────────────────────
+function rCI(){
+  const el=document.getElementById('s1');
+  const ph=phase();const s=sess();const lg=db.logs[tok()];
+  if(lg){
+    el.innerHTML=`<div class="hdr"><h1>Check-in</h1></div>
+      <div class="card" style="text-align:center;padding:2rem 1rem">
+        <div style="font-size:52px;margin-bottom:12px">${SC[lg.st]?.ic}</div>
+        <div style="font-size:18px;font-weight:700;margin-bottom:4px">${SC[lg.st]?.lb}</div>
+        <div style="font-size:13px;color:var(--tx2);margin-bottom:20px">${lg.sn}</div>
+        <button class="bsec" onclick="clrTod();rCI()">Edit check-in</button>
+      </div>`;
+    return;
+  }
+  const phn=ph.w<=2
+    ?`<div class="phn pho">⚠️ Re-Entry week ${ph.w}: fields pre-filled at 60% targets. Adjust to how you feel.</div>`
+    :ph.w<=4?`<div class="phn phg">ℹ️ Reload week ${ph.w}: barbell introduced. Phase loads shown in green.</div>`:'';
+  el.innerHTML=`
+    <div class="hdr"><h1>Check-in</h1><p>${WDF[dow()]} · ${s.ic} ${s.name}</p></div>
+    ${phn}
+    <div class="card">
+      <div class="stl">HOW DID IT GO?</div>
+      ${Object.entries(SC).map(([k,v])=>`
+        <button class="obtn ${db.ci.st===k?'sel':''}" onclick="selSt('${k}')">
+          <div class="oic ${v.ic2}" style="font-size:20px">${v.ic}</div>
+          <div><div class="olb">${v.lb}</div><div class="osb">${v.sb}</div></div>
+        </button>`).join('')}
+    </div>
+    <div id="df"></div><div id="sb"></div>`;
+  if(db.ci.st)showF(db.ci.st,ph,s);
+}
+
+function selSt(st){
+  db.ci.st=st;
+  document.querySelectorAll('.obtn').forEach(b=>b.classList.remove('sel'));
+  event.currentTarget.classList.add('sel');
+  showF(st,phase(),sess());
+}
+
+function showF(st,ph,s){
+  const df=document.getElementById('df');
+  const sb=document.getElementById('sb');
+  if(!df)return;
+  let h='';
+  if(st==='done'||st==='modified'){
+    h=`<div class="card">
+      <div class="stl">EXERCISES — PRE-FILLED FROM PROGRAM</div>
+      <p style="font-size:12px;color:var(--tx2);margin-bottom:12px">🟢 Green = prescribed load for your current phase. Edit actuals below.</p>
+      ${(s.ex||[]).map((ex,i)=>{
+        const p=pr(ex,ph);const sv=db.ci.ex[i]||{};const d=dl(ex,ph);
+        return`<div class="exc">
+          <div class="exh"><span class="exn">${ex.n}</span>${p?`<span class="exp">${p}</span>`:''}</div>
+          <div class="exi">
+            <div><label>Sets</label><input type="text" value="${sv.s||ex.s||''}" onchange="sEx(${i},'s',this.value)" placeholder="${ex.s||''}"></div>
+            <div><label>Reps</label><input type="text" value="${sv.r||ex.r||''}" onchange="sEx(${i},'r',this.value)" placeholder="${ex.r||''}"></div>
+            <div><label>Load</label><input type="text" value="${sv.l!==undefined?sv.l:d}" onchange="sEx(${i},'l',this.value)" placeholder="${d||'—'}"></div>
+          </div>
+        </div>`;}).join('')}
+      <div style="margin-top:12px"><div class="stl">NOTES</div>
+        <textarea rows="2" placeholder="How did it feel? Rypstick speed? Energy?" oninput="db.ci.notes=this.value">${db.ci.notes||''}</textarea>
+      </div>
+    </div>`;
+  }else if(st==='sub'){
+    h=`<div class="card"><div class="stl">SUBSTITUTE ACTIVITY</div>
+      <input type="text" placeholder="e.g. 30 min walk, golf round, yoga, swim" value="${db.ci.sub||''}" oninput="db.ci.sub=this.value">
+      <div style="margin-top:10px"><textarea rows="2" placeholder="Duration, intensity, how it felt..." oninput="db.ci.notes=this.value">${db.ci.notes||''}</textarea></div>
+    </div>`;
+  }else if(st==='missed'){
+    h=`<div class="card"><div class="stl">WHAT GOT IN THE WAY? (optional)</div>
+      <textarea rows="2" placeholder="Work, travel, fatigue, injury..." oninput="db.ci.notes=this.value">${db.ci.notes||''}</textarea>
+    </div>`;
+  }else if(st==='rest'){
+    h=`<div class="card"><div class="stl">RECOVERY NOTES (optional)</div>
+      <textarea rows="2" placeholder="Sleep quality, soreness, energy..." oninput="db.ci.notes=this.value">${db.ci.notes||''}</textarea>
+    </div>`;
+  }
+  df.innerHTML=h;
+  sb.innerHTML=`<button class="btn" onclick="subCI()">💾 Save today's log</button>`;
+}
+
+function sEx(i,f,v){if(!db.ci.ex[i])db.ci.ex[i]={};db.ci.ex[i][f]=v;}
+
+function subCI(){
+  const st=db.ci.st;if(!st){alert('Please select a status first.');return;}
+  const s=sess();
+  const log={st,sn:s.name,sd:dow(),ts:Date.now(),notes:db.ci.notes||''};
+  if(st==='done'||st==='modified')log.ex=JSON.parse(JSON.stringify(db.ci.ex||{}));
+  if(st==='sub')log.sub=db.ci.sub||'';
+  db.logs[tok()]=log;
+  db.ci={st:null,ex:{},notes:'',sub:''};
+  save();go(0);
+}
+
+function clrTod(){delete db.logs[tok()];db.ci={st:null,ex:{},notes:'',sub:''};save();}
+
+// ── LOG ─────────────────────────────────────────────────
+function rLog(){
+  const el=document.getElementById('s2');
+  const keys=Object.keys(db.logs).sort().reverse().slice(0,60);
+  el.innerHTML=`<div class="hdr"><h1>Session Log</h1><p>${Object.keys(db.logs).length} sessions recorded</p></div>
+    <div class="card">
+      ${!keys.length?`<div class="empty">📋<br><br>No sessions logged yet.<br>Head to Check-in to start.</div>`:
+      keys.map(k=>{
+        const lg=db.logs[k];const cfg=SC[lg.st]||{lb:lg.st,ic:'•',dc:'d4'};
+        const ea=lg.ex?Object.values(lg.ex).filter(e=>e.s||e.l):[];
+        const top=ea.slice(0,2).map(e=>`${e.s||'?'}×${e.r||'?'}${e.l?' @ '+e.l:''}`).join(' · ');
+        return`<div class="dr">
+          <div class="dd ${cfg.dc}" style="font-size:17px">${cfg.ic}</div>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:14px;font-weight:600">${lg.sn||'Session'}</div>
+            <div style="font-size:11px;color:var(--tx2)">${new Date(k).toLocaleDateString('en-CA',{weekday:'short',month:'short',day:'numeric'})} · ${cfg.lb}</div>
+            ${top?`<div style="font-size:11px;color:var(--tx2);margin-top:2px">${top}</div>`:''}
+            ${lg.sub?`<div style="font-size:11px;color:var(--p);margin-top:2px">🔄 ${lg.sub}</div>`:''}
+            ${lg.notes?`<div style="font-size:11px;color:var(--tx2);font-style:italic;margin-top:3px">"${lg.notes}"</div>`:''}
+          </div>
+        </div>`;}).join('')}
+    </div>`;
+}
+
+// ── STATS ───────────────────────────────────────────────
+function rStats(){
+  const el=document.getElementById('s3');
+  const ks=Object.keys(db.logs);
+  const done=ks.filter(k=>db.logs[k]?.st==='done').length;
+  const mod=ks.filter(k=>db.logs[k]?.st==='modified').length;
+  const sub=ks.filter(k=>db.logs[k]?.st==='sub').length;
+  const rest=ks.filter(k=>db.logs[k]?.st==='rest').length;
+  const miss=ks.filter(k=>db.logs[k]?.st==='missed').length;
+  const ph=phase();const str=streak();const rt=rate();
+  const wk=bWeekly();
+  el.innerHTML=`
+    <div class="hdr"><h1>Progress</h1><p>Your training analytics</p></div>
+    <div class="m2">
+      <div class="met"><div class="mlb">SESSIONS</div><div class="mval" style="color:var(--g)">${done+mod+sub}</div><div class="msub">done/modified/sub</div></div>
+      <div class="met"><div class="mlb">MISSED</div><div class="mval" style="color:var(--r)">${miss}</div><div class="msub">sessions</div></div>
+      <div class="met"><div class="mlb">STREAK</div><div class="mval">${str}</div><div class="msub">days</div></div>
+      <div class="met"><div class="mlb">COMPLETION</div><div class="mval">${rt}%</div><div class="msub">3-week avg</div></div>
+    </div>
+    <div class="card">
+      <div class="stl">TRAINING PHASE</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <span class="bdg ${ph.bc}">${ph.n}</span>
+        <span style="font-size:12px;color:var(--tx2)">Week ${ph.w} / ${ph.mw}</span>
+      </div>
+      <div class="pbar"><div class="pfill" style="width:${Math.min(Math.round(((ph.w-1)/ph.mw)*100),100)}%"></div></div>
+      <div style="font-size:11px;color:var(--tx2);margin-top:4px">${ph.note}</div>
+      <div style="font-size:11px;color:var(--tx2);margin-top:6px">Re-Entry ends <strong>Jun 19</strong> · Reload <strong>Jun 22</strong> · Full program <strong>Jul 6</strong></div>
+    </div>
+    <div class="card"><div class="stl">WEEKLY COMPLETION %</div><canvas id="wC" height="160"></canvas></div>
+    <div class="card"><div class="stl">ACTIVITY BREAKDOWN</div><canvas id="bC" height="160"></canvas></div>`;
+  drawCharts(wk,done,mod,sub,rest,miss);
+}
+
+function bWeekly(){
+  const lb=[];const d=[];const now=new Date();
+  for(let w=7;w>=0;w--){
+    const ws=new Date(now);ws.setDate(now.getDate()-now.getDay()-w*7);
+    let tot=0,dn=0;
+    for(let i=0;i<7;i++){
+      const day=new Date(ws);day.setDate(ws.getDate()+i);
+      if(day>now||day.getDay()===0)continue;
+      tot++;
+      if(['done','modified','sub'].includes(db.logs[day.toISOString().slice(0,10)]?.st))dn++;
+    }
+    lb.push('W'+(8-w));d.push(tot?Math.round(dn/tot*100):0);
+  }
+  return{lb,d};
+}
+
+function drawCharts(wk,done,mod,sub,rest,miss){
+  const dk=matchMedia('(prefers-color-scheme:dark)').matches;
+  const tc=dk?'#aeaeb2':'#6e6e73';
+  const gc=dk?'rgba(255,255,255,.05)':'rgba(0,0,0,.05)';
+  const opts=(labels,data,colors)=>({
+    type:'bar',
+    data:{labels,datasets:[{data,backgroundColor:colors,borderRadius:6,borderSkipped:false}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{y:{ticks:{color:tc},grid:{color:gc}},x:{ticks:{color:tc,font:{size:10}},grid:{display:false}}}}
+  });
+  if(window.Chart){
+    new Chart(document.getElementById('wC'),opts(wk.lb,wk.d,Array(8).fill('#1D9E75')));
+    new Chart(document.getElementById('bC'),opts(
+      ['Done','Modified','Sub','Rest','Missed'],
+      [done,mod,sub,rest,miss],
+      ['#1D9E75','#EF9F27','#7F77DD','#888780','#E24B4A']
+    ));
+  }
+}
+
+// ── BARBELL ─────────────────────────────────────────────
+function rBB(){
+  const el=document.getElementById('s4');
+  const ph=phase();
+  el.innerHTML=`
+    <div class="hdr"><h1>Barbell Log</h1><p>Track progression toward 190 lb</p></div>
+    <div class="card">
+      <div class="stl">LOG A SET</div>
+      <div class="sr"><label>Lift</label><select id="bbl" onchange="uTgt()">${BL.map(l=>`<option>${l}</option>`).join('')}</select></div>
+      <div id="btgt" class="ptgt">📅 Phase target: ${bt(BL[0],ph)}</div>
+      <div class="sr"><label>Date</label><input id="bbd" type="text" value="${tok()}"></div>
+      <div class="sr"><label>Weight (lb)</label><input id="bbw" type="text" placeholder="e.g. 135"></div>
+      <div class="sr"><label>Sets</label><input id="bbs" type="text" placeholder="e.g. 4"></div>
+      <div class="sr"><label>Reps</label><input id="bbr" type="text" placeholder="e.g. 8"></div>
+      <div class="sr"><label>Notes</label><input id="bbn" type="text" placeholder="Form cues, RPE, how it felt"></div>
+      <button class="btn" onclick="svBB()">+ Log this set</button>
+    </div>
+    <div id="bbh"></div>`;
+  rBBH();
+}
+
+function uTgt(){
+  const l=document.getElementById('bbl')?.value;
+  const t=document.getElementById('btgt');
+  if(t&&l)t.innerHTML=`📅 Phase target: ${bt(l,phase())}`;
+}
+
+function svBB(){
+  const lift=document.getElementById('bbl').value;
+  const w=document.getElementById('bbw').value;
+  if(!w){alert('Enter a weight.');return;}
+  if(!db.bb[lift])db.bb[lift]=[];
+  db.bb[lift].push({dt:document.getElementById('bbd').value,w,
+    s:document.getElementById('bbs').value,
+    r:document.getElementById('bbr').value,
+    n:document.getElementById('bbn').value});
+  save();
+  ['bbw','bbs','bbr','bbn'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+  rBBH();
+}
+
+function rBBH(){
+  const sec=document.getElementById('bbh');if(!sec)return;
+  let h='';
+  BL.forEach(lift=>{
+    const ents=(db.bb[lift]||[]).slice().reverse();
+    if(!ents.length)return;
+    const best=Math.max(...ents.map(e=>parseFloat(e.w)||0));
+    const last=ents[0];const prev=ents[1];
+    const trend=prev?parseFloat(last.w)-parseFloat(prev.w):0;
+    h+=`<div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div style="font-size:15px;font-weight:700">${lift}</div>
+        <div class="bbest">🏆 ${best} lb</div>
+      </div>
+      ${trend?`<div style="font-size:12px;margin-bottom:8px" class="${trend>0?'tup':'tdn'}">${trend>0?'↑':'↓'} ${trend>0?'+':''}${trend} lb vs previous</div>`:''}
+      ${ents.slice(0,6).map(e=>`
+        <div class="prw">
+          <div style="font-size:12px;color:var(--tx2)">${e.dt}</div>
+          <div style="font-size:13px">${e.s||'?'}×${e.r||'?'} <strong>@ ${e.w} lb</strong></div>
+          ${e.n?`<div style="font-size:10px;color:var(--tx2);font-style:italic;width:100%">${e.n}</div>`:''}
+        </div>`).join('')}
+    </div>`;
+  });
+  sec.innerHTML=h||`<div class="empty">🏋️<br><br>No barbell sessions logged yet.<br>Log your first set above.</div>`;
+}
+
+// ── EXPORT / IMPORT ─────────────────────────────────────
+function exp(){
+  const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download='golf_tracker_'+tok()+'.json';
+  a.click();URL.revokeObjectURL(url);
+}
+
+function imp(){
+  const input=document.createElement('input');
+  input.type='file';input.accept='.json';
+  input.onchange=e=>{
+    const reader=new FileReader();
+    reader.onload=ev=>{
+      try{
+        db=JSON.parse(ev.target.result);
+        save();go(ctab);
+        alert('✅ Data imported successfully!');
+      }catch(err){alert('❌ Import failed — invalid file.');}
+    };
+    reader.readAsText(e.target.files[0]);
+  };
+  input.click();
+}
+
+// ── CHART.JS ─────────────────────────────────────────────
+function loadCharts(cb){
+  if(window.Chart){cb();return;}
+  const s=document.createElement('script');
+  s.src='https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js';
+  s.onload=cb;document.head.appendChild(s);
+}
+
+// ── INIT ─────────────────────────────────────────────────
+load();
+loadCharts(()=>{if(ctab===3)rStats();});
+go(0);
+</script>
+</body>
+</html>
